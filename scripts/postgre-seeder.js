@@ -1,28 +1,8 @@
-/**
- * PostgreSQL Seeder
- *
- * Populates all tables with demo data for local development and testing.
- * All writes are wrapped in a single transaction — either every insert
- * succeeds or the database is left unchanged.
- *
- * Usage:
- *   node config/postgre-seed.js
- *
- * WARNING: This script TRUNCATES all tables before inserting. Do not run
- * against a production database.
- *
- * Note on randomised rules:
- *   allow_opened_items and final_sale_items are randomised on each seed so
- *   that manual test runs exercise different decision paths. If you need
- *   fully deterministic seeds, replace Math.random() with fixed values.
- */
-
 require("dotenv").config();
 
-const pool = require("./postgre");
+const pool = require("../config/postgre");
 
 async function seedData() {
-  // Acquire a dedicated client so we can wrap everything in one transaction.
   const client = await pool.connect();
 
   try {
@@ -30,14 +10,13 @@ async function seedData() {
 
     await client.query("BEGIN");
 
-    // Truncate in reverse-dependency order so FK constraints are not violated.
     await client.query("TRUNCATE refund_requests         RESTART IDENTITY CASCADE");
     await client.query("TRUNCATE orders                  RESTART IDENTITY CASCADE");
     await client.query("TRUNCATE policy_structured_rules RESTART IDENTITY CASCADE");
     await client.query("TRUNCATE refund_policies         RESTART IDENTITY CASCADE");
     await client.query("TRUNCATE companies               RESTART IDENTITY CASCADE");
 
-    // ── Companies ─────────────────────────────────────────────────────────────
+    // ── Companies Table ─────────────────────────────────────────────────────────────
 
     const { rows: companies } = await client.query(`
       INSERT INTO companies (name, category) VALUES
@@ -65,11 +44,9 @@ async function seedData() {
       [companyIds[0], companyIds[1], companyIds[2], companyIds[3], companyIds[4]]
     );
 
-    // ── Structured Rules ──────────────────────────────────────────────────────
+    // ── Policy Structured Rules ──────────────────────────────────────────────────────
 
     for (const policy of policies) {
-      // allow_opened_items and final_sale_items are randomised so test outcomes
-      // vary between runs and exercise different decision-engine branches.
       const rules = [
         { key: "allow_opened_items",     value: Math.random() > 0.5 ? "true" : "false" },
         { key: "defective_override",     value: "true" },

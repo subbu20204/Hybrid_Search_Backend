@@ -13,7 +13,6 @@
 
 const { pipeline } = require("@xenova/transformers");
 
-// Singleton — one pipeline instance is kept alive for the process lifetime.
 let embeddingPipeline;
 
 /**

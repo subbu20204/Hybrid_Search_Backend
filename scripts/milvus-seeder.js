@@ -27,11 +27,11 @@
 
 require("dotenv").config();
 
-const pool             = require("./postgre");
-const milvus           = require("./milvus");
-const { getEmbedding } = require("./embedding");
+const pool             = require("../config/postgre");
+const milvus           = require("../config/milvus");
+const { getEmbedding } = require("../config/embedding");
 const { DataType }     = require("@zilliz/milvus2-sdk-node");
-const { SEARCH }       = require("./constants");
+const { SEARCH }       = require("../config/constants");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Clause Builder

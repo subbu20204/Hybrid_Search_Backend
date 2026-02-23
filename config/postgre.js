@@ -1,12 +1,4 @@
 /**
- * PostgreSQL Connection Pool & Schema Bootstrap
- *
- * Exports a singleton pg.Pool connected to the Neon serverless PostgreSQL
- * database defined in DATABASE_URL.
- *
- * On module load, init() runs CREATE TABLE IF NOT EXISTS for each table.
- * This is idempotent — safe to execute on every process start.
- *
  * Schema overview:
  *   companies               — company_id, name, category
  *   refund_policies         — per-company return window, fees, shipping flag
@@ -23,21 +15,12 @@ require("dotenv").config();
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  // Neon uses a managed TLS certificate; no local CA bundle is needed.
   ssl: { rejectUnauthorized: false },
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schema Initialisation
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Creates all application tables if they do not already exist.
- * Called automatically when this module is first required.
- */
+// ─── Schema Initialisation ───────────────────────────────────────────────────────────────
 async function init() {
   try {
-    // Parent tables first — children reference them via FK constraints.
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS companies (
@@ -58,7 +41,6 @@ async function init() {
       )
     `);
 
-    // Key-value pairs allow new rule flags to be added without schema migrations.
     await pool.query(`
       CREATE TABLE IF NOT EXISTS policy_structured_rules (
         id         SERIAL PRIMARY KEY,
@@ -93,7 +75,6 @@ async function init() {
 
     console.log("[PostgreSQL] Schema ready");
   } catch (err) {
-    // Schema failures are fatal — the app cannot operate without its tables.
     console.error("[PostgreSQL] Schema init failed:", err.message);
     process.exit(1);
   }
